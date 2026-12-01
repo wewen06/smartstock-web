@@ -22,16 +22,16 @@ type Config struct {
 	AdminUser     string
 	AdminPassword string
 
-	// Untuk deploy (Render + Neon). Semua opsional; default = perilaku lama.
-	DatabaseURL        string // bila diisi (DATABASE_URL), dipakai menggantikan DB_HOST/DB_PORT/dst
-	DBSSLMode          string // DB_SSLMODE: disable (default) atau require
+	// Untuk deploy (hosting MySQL/MariaDB). Semua opsional.
+	DatabaseURL        string // bila diisi (DATABASE_URL, mis. mysql://user:pass@host:3306/db), dipakai menggantikan DB_HOST/DB_PORT/dst
+	DBSSLMode          string // DB_SSLMODE: disable (default) atau require (aktifkan TLS ke MySQL)
 	TelemetriIntervalS int    // TELEMETRI_INTERVAL_DETIK: jeda minimal simpan telemetri ke DB (0 = simpan semua)
 }
 
 func Load() *Config {
 	return &Config{
 		DBHost:     Get("DB_HOST", "localhost"),
-		DBPort:     Get("DB_PORT", "5432"),
+		DBPort:     Get("DB_PORT", "3306"),
 		DBUser:     Get("DB_USER", "smartstock"),
 		DBPassword: Get("DB_PASSWORD", "smartstock123"),
 		DBName:     Get("DB_NAME", "smartstock"),

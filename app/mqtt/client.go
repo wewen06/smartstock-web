@@ -210,7 +210,7 @@ func (c *Client) handleEvent(payload []byte) {
 			err := database.DB.WithContext(ctx).Exec(`
 				INSERT INTO barang (tag_id, nama, batch, lokasi, status)
 				VALUES (?, ?, '-', ?, 'aktif')
-				ON CONFLICT (tag_id) DO UPDATE SET lokasi = ?, update_at = NOW()`,
+				ON DUPLICATE KEY UPDATE lokasi = ?, update_at = CURRENT_TIMESTAMP(3)`,
 				uid, uid, lokasi, lokasi).Error
 			if err != nil {
 				log.Printf("[db] gagal simpan barang: %v\n", err)

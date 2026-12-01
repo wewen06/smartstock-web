@@ -37,7 +37,7 @@ func GetAlarm(ctx context.Context, limit int) ([]models.Alarm, error) {
 
 func CatatPerintah(ctx context.Context, operator, topik, nilai, hasil string) error {
 	return db(ctx).Exec(
-		`INSERT INTO perintah (operator, topik, nilai, hasil) VALUES (?,?,?,?)`,
+		"INSERT INTO perintah (`operator`, topik, nilai, hasil) VALUES (?,?,?,?)",
 		operator, topik, nilai, hasil).Error
 }
 
