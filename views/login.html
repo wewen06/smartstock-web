@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masuk | Smart Stock Control</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth">
+        <!-- Panel kiri: branding -->
+        <aside class="auth-aside">
+            <div class="brand brand-light">
+                <div class="brand-icon">S</div>
+                <div class="brand-text">
+                    <h1>Smart Stock</h1>
+                    <span>Control Panel</span>
+                </div>
+            </div>
+
+            <div class="auth-hero">
+                <h2>Pantau dan kendalikan stok gudang secara real-time.</h2>
+                <p>Satu panel untuk telemetri sensor, kontrol konveyor, alarm, dan pelacakan barang berbasis RFID.</p>
+
+                <ul class="auth-features">
+                    <li>
+                        <span class="auth-feature-icon">
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </span>
+                        <div>
+                            <strong>Monitoring langsung</strong>
+                            <small>Data stok dan kapasitas diperbarui otomatis.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="auth-feature-icon">
+                            <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                        </span>
+                        <div>
+                            <strong>Kontrol operasional</strong>
+                            <small>Atur mode, konveyor, dan pintu supplier.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="auth-feature-icon">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </span>
+                        <div>
+                            <strong>Alarm &amp; interlock</strong>
+                            <small>Peringatan dini untuk kondisi stok dan kapasitas.</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="auth-foot">Smart Stock Control &middot; Panel Operator</div>
+        </aside>
+
+        <!-- Panel kanan: form -->
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="brand auth-brand-mobile">
+                    <div class="brand-icon">S</div>
+                    <div class="brand-text">
+                        <h1>Smart Stock</h1>
+                        <span>Control Panel</span>
+                    </div>
+                </div>
+
+                <h1 class="auth-title">Selamat datang kembali</h1>
+                <p class="auth-sub">Masuk dengan akun operator untuk membuka dashboard.</p>
+
+                <div id="login-error" class="alert alert-danger" hidden>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>Username atau password salah. Silakan coba lagi.</span>
+                </div>
+
+                <form method="POST" action="/login" id="login-form" novalidate>
+                <input type="hidden" name="_csrf" value="{{.Csrf}}">
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input id="username" type="text" name="username" placeholder="Masukkan username" autocomplete="username" autofocus required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input id="password" type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                            <button type="button" class="input-toggle" id="toggle-pass" aria-label="Tampilkan password">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+                        <span class="btn-label">Masuk ke Dashboard</span>
+                    </button>
+                </form>
+
+                <p class="auth-note">Akses hanya untuk operator yang berwenang.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            // Tampilkan pesan error jika login gagal (?error=1)
+            if (new URLSearchParams(location.search).has('error')) {
+                document.getElementById('login-error').hidden = false;
+            }
+
+            // Tampilkan / sembunyikan password
+            var pass = document.getElementById('password');
+            document.getElementById('toggle-pass').addEventListener('click', function () {
+                var show = pass.type === 'password';
+                pass.type = show ? 'text' : 'password';
+                this.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+                this.classList.toggle('on', show);
+            });
+
+            // State loading saat submit
+            var form = document.getElementById('login-form');
+            form.addEventListener('submit', function (e) {
+                if (!form.checkValidity()) { return; }
+                var btn = document.getElementById('login-btn');
+                btn.classList.add('is-loading');
+                btn.querySelector('.btn-label').textContent = 'Memproses...';
+                btn.disabled = true;
+            });
+        })();
+    </script>
+</body>
+</html>

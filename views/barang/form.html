@@ -1,0 +1,49 @@
+<section class="panel">
+    <div class="bk-toolbar">
+        <div class="bk-title">
+            <h3>{{.Title}}</h3>
+            <p>{{if eq .Mode "edit"}}Tag ID tidak dapat diubah.{{else}}Daftarkan barang baru secara manual.{{end}}</p>
+        </div>
+    </div>
+
+    <form method="post" action="{{.Action}}" class="bk-form" novalidate>
+        <input type="hidden" name="_csrf" value="{{.Csrf}}">
+
+        {{if .Errors}}<div class="bk-alert">Periksa kembali isian Anda.</div>{{end}}
+
+        <div class="bk-grid">
+            <div class="bk-field {{if index .Errors "tag_id"}}has-error{{end}}">
+                <label for="tag_id">Tag ID</label>
+                <input id="tag_id" name="tag_id" type="text" value="{{.Form.TagID}}" maxlength="64" {{if eq .Mode "edit"}}readonly{{else}}required autofocus{{end}}>
+                {{with index .Errors "tag_id"}}<small class="bk-error">{{.}}</small>{{end}}
+            </div>
+            <div class="bk-field {{if index .Errors "nama"}}has-error{{end}}">
+                <label for="nama">Nama barang</label>
+                <input id="nama" name="nama" type="text" value="{{.Form.Nama}}" maxlength="100" required>
+                {{with index .Errors "nama"}}<small class="bk-error">{{.}}</small>{{end}}
+            </div>
+            <div class="bk-field {{if index .Errors "batch"}}has-error{{end}}">
+                <label for="batch">Batch</label>
+                <input id="batch" name="batch" type="text" value="{{.Form.Batch}}" maxlength="50">
+                {{with index .Errors "batch"}}<small class="bk-error">{{.}}</small>{{end}}
+            </div>
+            <div class="bk-field {{if index .Errors "lokasi"}}has-error{{end}}">
+                <label for="lokasi">Lokasi</label>
+                <input id="lokasi" name="lokasi" type="text" value="{{.Form.Lokasi}}" maxlength="100" required>
+                {{with index .Errors "lokasi"}}<small class="bk-error">{{.}}</small>{{end}}
+            </div>
+            <div class="bk-field {{if index .Errors "status"}}has-error{{end}}">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    {{range .Statuses}}<option value="{{.}}" {{if eq . $.Form.Status}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+                {{with index .Errors "status"}}<small class="bk-error">{{.}}</small>{{end}}
+            </div>
+        </div>
+
+        <div class="bk-form-actions">
+            <button type="submit" class="bk-btn bk-btn-primary">Simpan</button>
+            <a href="/barang" class="bk-btn bk-btn-ghost">Batal</a>
+        </div>
+    </form>
+</section>

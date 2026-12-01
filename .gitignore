@@ -1,0 +1,4 @@
+.env
+*.exe
+smartstock-dashboard
+bin/

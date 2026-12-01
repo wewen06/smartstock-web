@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{.Csrf}}">
+    <title>Dashboard | Smart Stock Control</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Sprite ikon -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+        <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+    </svg>
+
+    <div class="app">
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <div class="brand-text">
+                    <h1>Smart Stock</h1>
+                    <span>Control Panel</span>
+                </div>
+            </div>
+
+            <div class="nav-label">Menu</div>
+            <nav class="nav-menu">
+                <a href="#ringkasan" class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>Ringkasan</a>
+                <a href="#kontrol" class="nav-item"><svg class="icon"><use href="#i-sliders"/></svg>Status &amp; Kontrol</a>
+                <a href="#tren" class="nav-item"><svg class="icon"><use href="#i-trend"/></svg>Tren Stok</a>
+                <a href="#alarm" class="nav-item"><svg class="icon"><use href="#i-bell"/></svg>Alarm</a>
+                <a href="#rfid" class="nav-item"><svg class="icon"><use href="#i-tag"/></svg>Pelacakan RFID</a>
+                <a href="/barang" class="nav-item"><svg class="icon"><use href="#i-box"/></svg>Kelola Barang</a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="user">
+                    <div class="avatar" id="user-avatar">O</div>
+                    <div class="user-meta">
+                        <strong id="user-name">{{.Username}}</strong>
+                        <span>Operator</span>
+                    </div>
+                    <form method="post" action="/logout" class="logout-form">
+                        <input type="hidden" name="_csrf" value="{{.Csrf}}">
+                        <button type="submit" class="icon-btn" title="Keluar" aria-label="Keluar"><svg class="icon"><use href="#i-logout"/></svg></button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <!-- ============ KONTEN ============ -->
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Buka menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+                    <div>
+                        <h2 class="page-title">Ringkasan Gudang</h2>
+                        <p class="page-sub" id="clock">&nbsp;</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="pill">
+                        <span id="conn-dot" class="dot offline"></span>
+                        <span id="conn-text">Menghubungkan...</span>
+                    </div>
+                    <button id="theme-toggle" class="icon-btn" title="Ganti tema" aria-label="Ganti tema">
+                        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+                        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- KPI -->
+                <section id="ringkasan" class="kpi-grid">
+                    <article class="panel kpi" id="card-a" data-state="ok">
+                        <div class="kpi-top">
+                            <span class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-box"/></svg></span>Stok Ruang A</span>
+                            <span class="badge" id="badge-a">-</span>
+                        </div>
+                        <div class="kpi-value"><span id="stok-a">-</span><span class="unit">unit</span></div>
+                        <div class="meter">
+                            <div class="meter-fill" id="bar-a"></div>
+                            <i class="tick" style="left:50%"></i>
+                            <i class="tick" style="left:75%"></i>
+                        </div>
+                        <div class="kpi-meta"><span>Melambat 2</span><span>ROP 3</span><span>Max 4</span></div>
+                    </article>
+
+                    <article class="panel kpi" id="card-b" data-state="ok">
+                        <div class="kpi-top">
+                            <span class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-box"/></svg></span>Stok Ruang B</span>
+                            <span class="badge" id="badge-b">-</span>
+                        </div>
+                        <div class="kpi-value"><span id="stok-b">-</span><span class="unit">unit</span></div>
+                        <div class="meter">
+                            <div class="meter-fill" id="bar-b"></div>
+                            <i class="tick" style="left:50%"></i>
+                        </div>
+                        <div class="kpi-meta"><span>Minimal 2 unit</span><span>Skala 0&ndash;4</span></div>
+                    </article>
+
+                    <article class="panel kpi" id="card-fill-a" data-state="ok">
+                        <div class="kpi-top">
+                            <span class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-layers"/></svg></span>Kapasitas Ruang A</span>
+                            <span class="badge" id="badge-fill-a">-</span>
+                        </div>
+                        <div class="kpi-value"><span id="fill-a">-</span><span class="unit">%</span></div>
+                        <div class="meter">
+                            <div class="meter-fill" id="bar-fill-a"></div>
+                            <i class="tick" style="left:90%"></i>
+                        </div>
+                        <div class="kpi-meta"><span>Tinggi tumpukan saat ini</span><span>Batas aman 90%</span></div>
+                    </article>
+
+                    <article class="panel kpi" id="card-fill-b" data-state="ok">
+                        <div class="kpi-top">
+                            <span class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-layers"/></svg></span>Kapasitas Ruang B</span>
+                            <span class="badge" id="badge-fill-b">-</span>
+                        </div>
+                        <div class="kpi-value"><span id="fill-b">-</span><span class="unit">%</span></div>
+                        <div class="meter">
+                            <div class="meter-fill" id="bar-fill-b"></div>
+                            <i class="tick" style="left:90%"></i>
+                        </div>
+                        <div class="kpi-meta"><span>Tinggi tumpukan saat ini</span><span>Batas aman 90%</span></div>
+                    </article>
+                </section>
+
+                <!-- STATUS & KONTROL -->
+                <section id="kontrol" class="split">
+                    <article class="panel">
+                        <header class="panel-head">
+                            <div>
+                                <h3>Status Sistem</h3>
+                                <p id="last-update">Menunggu data...</p>
+                            </div>
+                            <span class="head-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                        </header>
+                        <ul class="kv">
+                            <li><span>Mode Operasi</span><span class="chip" id="mode">-</span></li>
+                            <li><span>Konveyor</span><span class="chip" id="konveyor">-</span></li>
+                            <li><span>Kecepatan Konveyor</span><span class="chip" id="kecepatan">-</span></li>
+                            <li><span>Gerbang A-B</span><span class="chip" id="pintu">-</span></li>
+                            <li><span>Interlock</span><span class="chip" id="interlock">-</span></li>
+                        </ul>
+                    </article>
+
+                    <article class="panel">
+                        <header class="panel-head">
+                            <div>
+                                <h3>Kontrol Manual</h3>
+                                <p>Kirim perintah langsung ke perangkat</p>
+                            </div>
+                            <span class="head-icon"><svg class="icon"><use href="#i-sliders"/></svg></span>
+                        </header>
+                        <div class="controls">
+                            <div class="control-row">
+                                <div class="control-info"><strong>Mode Operasi</strong><span>Pilih pengendalian manual atau otomatis</span></div>
+                                <div class="seg">
+                                    <button data-topik="mode" data-nilai="manual">Manual</button>
+                                    <button data-topik="mode" data-nilai="auto">Auto</button>
+                                </div>
+                            </div>
+                            <div class="control-row">
+                                <div class="control-info"><strong>Konveyor</strong><span>Nyalakan atau matikan konveyor</span></div>
+                                <div class="seg">
+                                    <button data-topik="konveyor" data-nilai="on">ON</button>
+                                    <button data-topik="konveyor" data-nilai="off">OFF</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- GRAFIK & ALARM -->
+                <section class="split split-chart">
+                    <article class="panel" id="tren">
+                        <header class="panel-head">
+                            <div>
+                                <h3>Tren Stok</h3>
+                                <p>24 jam terakhir</p>
+                            </div>
+                            <span class="head-icon"><svg class="icon"><use href="#i-trend"/></svg></span>
+                        </header>
+                        <div class="chart-wrap">
+                            <canvas id="chart-stok"></canvas>
+                            <div class="empty-state" id="chart-empty">Belum ada data telemetri.</div>
+                        </div>
+                    </article>
+
+                    <article class="panel" id="alarm">
+                        <header class="panel-head">
+                            <div>
+                                <h3>Alarm &amp; Peringatan</h3>
+                                <p>5 kejadian terbaru</p>
+                            </div>
+                            <span class="count" id="alarm-count">0</span>
+                        </header>
+                        <div id="alarm-list" class="alarm-list"></div>
+                    </article>
+                </section>
+
+                <!-- RFID -->
+                <section class="panel" id="rfid">
+                    <header class="panel-head">
+                        <div>
+                            <h3>Pelacakan Barang (RFID)</h3>
+                            <p><span id="rfid-count">0</span> barang terpantau</p>
+                        </div>
+                        <label class="search">
+                            <svg class="icon"><use href="#i-search"/></svg>
+                            <input type="search" id="rfid-search" placeholder="Cari tag atau lokasi..." autocomplete="off">
+                        </label>
+                    </header>
+                    <div id="barang-list" class="table-wrap"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

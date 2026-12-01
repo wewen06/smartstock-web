@@ -1,0 +1,56 @@
+<section class="panel">
+    <div class="bk-toolbar">
+        <div class="bk-title">
+            <h3>Data Barang</h3>
+            <p>{{len .Barang}} barang{{if .Q}} cocok dengan &ldquo;{{.Q}}&rdquo;{{end}}</p>
+        </div>
+        <div class="bk-tools">
+            <form method="get" action="/barang" class="bk-search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input type="search" name="q" value="{{.Q}}" placeholder="Cari tag, nama, atau lokasi..." autocomplete="off">
+            </form>
+            <a href="/barang/create" class="bk-btn bk-btn-primary">+ Tambah Barang</a>
+        </div>
+    </div>
+
+    {{if .Barang}}
+    <div class="bk-table-wrap">
+        <table class="bk-table">
+            <thead>
+                <tr>
+                    <th>Tag ID</th>
+                    <th>Nama</th>
+                    <th>Batch</th>
+                    <th>Lokasi</th>
+                    <th>Status</th>
+                    <th>Diperbarui</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Barang}}
+                <tr>
+                    <td class="bk-tag">{{.TagID}}</td>
+                    <td>{{.Nama}}</td>
+                    <td>{{.Batch}}</td>
+                    <td>{{.Lokasi}}</td>
+                    <td>{{if eq .Status "aktif"}}<span class="chip chip-success">aktif</span>{{else}}<span class="chip">{{.Status}}</span>{{end}}</td>
+                    <td class="bk-muted">{{waktu .UpdateAt}}</td>
+                    <td class="bk-col-act">
+                        <div class="bk-actions">
+                            <a class="bk-btn bk-btn-ghost bk-btn-sm" href="/barang/{{pathesc .TagID}}/edit">Edit</a>
+                            <form method="post" action="/barang/{{pathesc .TagID}}/delete" class="bk-inline" onsubmit="return confirm('Hapus barang ini?');">
+                                <input type="hidden" name="_csrf" value="{{$.Csrf}}">
+                                <button type="submit" class="bk-btn bk-btn-danger bk-btn-sm">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <div class="bk-empty">{{if .Q}}Tidak ada hasil untuk &ldquo;{{.Q}}&rdquo;.{{else}}Belum ada barang. Tambahkan manual atau pindai tag RFID.{{end}}</div>
+    {{end}}
+</section>
